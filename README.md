@@ -1,578 +1,578 @@
-# Khaled OCR
+# قارئ الصور — Khaled OCR
 
-**Version 1.0.0**
+**الإصدار: 1.0.0**
 
-[النسخة العربية](README.ar.md)
+[English version](README.en.md)
 
-Reads any text on screen or in an image, in Arabic and English. It describes images and the screen, speaks the result, opens a window you can read with the arrow keys, and answers your questions about the last image it read.
+يقرأ أي نص على الشاشة أو في صورة، عربي وإنجليزي، ويصف الصور والشاشة، وينطق النتيجة، ويفتح نافذة يمكن التنقل فيها بالأسهم، ويجيب عن سؤالك في آخر صورة قرأها.
 
-By Khaled Alsharqaawy.
+من إنتاج خالد الشرقاوي.
 
 ---
 
-## Supported environments
+## البيئات المدعومة
 
-One package runs on four environments. The installer detects yours and configures itself for it.
+حزمة واحدة تعمل على أربع بيئات، والمثبّت يكتشف بيئتك ويضبط نفسه عليها.
 
-| Environment | Shortcut registration | Screen capture | Clipboard |
+| البيئة | تسجيل الاختصارات | التقاط الشاشة | الحافظة |
 | --- | --- | --- | --- |
-| Wayland + GNOME (26.04) | gsettings, media-keys | Desktop portal, with your consent in the GNOME screenshot dialog | wl-clipboard |
-| X11 + MATE (24.04) | org.mate.control-center.keybinding | Gdk, then xwd, then import, then scrot | xclip |
-| X11 + GNOME (24.04) | gsettings, media-keys | Gdk, then xwd, then import, then scrot | xclip |
-| Wayland + wlroots (labwc, sway) | labwc or sway config file | grim | wl-clipboard |
+| Wayland + GNOME (٢٦.٠٤) | gsettings في media-keys | البوابة، وبموافقتك في شاشة تصوير GNOME | wl-clipboard |
+| X11 + MATE (٢٤.٠٤) | org.mate.control-center.keybinding | Gdk، ثم xwd ثم import ثم scrot | xclip |
+| X11 + GNOME (٢٤.٠٤) | gsettings في media-keys | Gdk، ثم xwd ثم import ثم scrot | xclip |
+| Wayland + wlroots (labwc وsway) | ملف إعدادات labwc أو sway | grim | wl-clipboard |
 
 ---
 
-## Requirements
+## المتطلبات
 
-- Ubuntu 24.04 or 26.04, running one of the four environments above.
-- An internet connection once, at install time, to fetch packages and the Arabic and English OCR models.
-- The program itself needs no internet except for smart reading, image description and AI voice. Local reading always works offline.
+- أوبونتو ٢٤.٠٤ أو ٢٦.٠٤، بجلسة رسومية من البيئات الأربع أعلاه.
+- اتصال بالإنترنت مرة واحدة عند التركيب، لتنزيل الحزم ونماذج القراءة العربية والإنجليزية.
+- لا يحتاج البرنامج نفسه إلى إنترنت إلا في القراءة الذكية والوصف والصوت الذكي. أما القراءة المحلية فتعمل دائمًا بلا إنترنت.
 
 ---
 
-## Installation
+## التركيب
 
-One command, from the releases page:
+من صفحة الإصدارات، أمر واحد:
 
 ```bash
 mkdir -p ~/khaled-ocr && cd ~/khaled-ocr && curl -sLO https://github.com/khaledalsharqaawy/khaled-ocr/releases/latest/download/khaled-ocr.zip && unzip -q -o khaled-ocr.zip && bash khaled-ocr/install.sh
 ```
 
-Or from a file you downloaded yourself:
+أو من ملف نزّلته أنت:
 
 ```bash
 cd ~/Downloads && unzip -o khaled-ocr.zip && cd khaled-ocr && bash install.sh
 ```
 
-Type `bash install.sh` exactly. If you get `Permission denied`, you typed `./install.sh`; both work once the archive is unpacked correctly.
+اكتب `bash install.sh` بالضبط. وإن ظهر `Permission denied` فذلك لأنك كتبت `./install.sh`، والطريقتان تعملان بعد فك الضغط الصحيح.
 
-The installer prints the session it detected, the packages it will add, the shortcuts it registered, and then runs a real check that captures your screen and reads it.
+يطبع المثبّت في البداية الجلسة التي اكتشفها، ثم الحزم التي سيضيفها، ثم الاختصارات التي سجّلها، ثم فحصًا حقيقيًا يلتقط الشاشتك ويقرأها.
 
-### Installer options
+### خيارات المثبّت
 
 ```bash
 bash install.sh --status
 ```
-Shows the install state, the session and the shortcuts, and runs `doctor`.
+يعرض حالة التثبيت والجلسة والاختصارات، ويشغّل `doctor`.
 
 ```bash
 bash install.sh --alt-keys
 ```
-Registers the shortcuts on Super+Alt instead of Ctrl+Alt.
+يسجّل الاختصارات على Super+Alt بدل Ctrl+Alt.
 
 ```bash
 bash install.sh --no-apt
 ```
-Installs the program without installing system packages.
+يركّب البرنامج دون تركيب حزم النظام.
 
 ```bash
 bash install.sh --prune
 ```
-Removes the tools the program no longer needs: xdotool, and xclip on Wayland.
+يحذف الأدوات التي لم يعد البرنامج يحتاجها: xdotool، وxclip على Wayland.
 
 ---
 
-## Upgrading
+## الترقية
 
 ```bash
 bash install.sh
 ```
 
-Reinstalls over the current version, replaces the files, and keeps your key and settings.
+يعيد التركيب فوق النسخة الحالية، ويستبدل الملفات، ويحفظ مفتاحك وإعداداتك كما هي.
 
 ---
 
-## Shortcuts
+## الاختصارات
 
-The number of shortcuts depends on your session: six on Wayland, eight on X11.
+عدد الاختصارات يعتمد على جلستك: ستة على Wayland، وثمانية على X11.
 
-The reason for the difference is that Wayland does not let an ordinary program capture a single window, so the read-window and describe-window commands would read the whole screen, which duplicates the screen shortcut. They are therefore not registered on Wayland and stay available from the terminal. On X11 they are registered, because there they work.
+السبب في الفرق أن Wayland لا يسمح لبرنامج عادي بالتقاط نافذة واحدة، فأمر قراءة النافذة وأمر وصفها كانا سيقرآن الشاشة كلها، أي تكرارًا لاختصار الشاشة. لذلك لا يُسجَّل لهما اختصار على Wayland، ويبقيان متاحين من الطرفية. وعلى X11 يُسجَّلان لأنهما يعملان هناك فعلًا.
 
-### Three facts that apply to every shortcut
+### ثلاث حقائق تنطبق على كل الاختصارات
 
-- No shortcut copies to the clipboard by itself. You copy with the "Copy" button inside the result window.
-- Every shortcut reads or describes aloud and opens a window containing the text, so you can read it with the arrow keys.
-- Pressing any new shortcut stops the previous speech and cancels any request that has not finished.
+- لا يوجد اختصار ينسخ إلى الحافظة من تلقاء نفسه. النسخ بيدك من زر «انسخ» داخل نافذة النتيجة.
+- كل اختصار يقرأ أو يصف بصوت عالٍ، ويفتح نافذة فيها النص لتقرأه بالأسهم.
+- الضغط على أي اختصار جديد يوقف النطق السابق ويلغي أي طلب لم ينتهِ.
 
-### On Wayland: six shortcuts
+### على Wayland: ستة اختصارات
 
-| Shortcut | Internal name | What it does |
+| الاختصار | الاسم الداخلي | ما يفعله |
 | --- | --- | --- |
-| Ctrl+Alt+6 | clip | Reads an image you copied to the clipboard, or a chosen image file, speaks its text and opens the result window |
-| Ctrl+Alt+7 | screen | Reads the whole screen: captures it, reads the text, speaks it, and opens the result window |
-| Ctrl+Alt+8 | translate-last | Translates the last text read into the other language, speaks the translation and prints it in the terminal, without opening a window |
-| Ctrl+Alt+Shift+6 | describe-image | Describes an image from the clipboard or a file, speaks a full description, and opens the description window with a question box |
-| Ctrl+Alt+Shift+7 | describe-screen | Describes the whole screen the same way |
-| Ctrl+Alt+9 | ask | Captures nothing new; opens the question window for the last image read and puts the cursor in the question box |
+| Ctrl+Alt+6 | clip | يقرأ صورة نسختها أنت إلى الحافظة، أو ملف صورة محدد، وينطق ما فيها من نص ويفتح نافذة النتيجة |
+| Ctrl+Alt+7 | screen | يقرأ الشاشة كلها: يلتقط صورة، ويقرأ النص، وينطقه، ويفتح نافذة النتيجة |
+| Ctrl+Alt+8 | translate-last | يترجم آخر نص قُرئ إلى اللغة الأخرى، وينطق الترجمة، ويطبعها في الطرفية، ولا يفتح نافذة |
+| Ctrl+Alt+Shift+6 | describe-image | يوصف صورة من الحافظة أو من ملف، وينطق وصفًا كاملًا، ويفتح نافذة الوصف وفيها خانة للسؤال |
+| Ctrl+Alt+Shift+7 | describe-screen | يوصف الشاشة كلها بالخطوات نفسها |
+| Ctrl+Alt+9 | ask | لا يلتقط صورة جديدة، بل يفتح نافذة السؤال عن آخر صورة قُرئت ويضع المؤشر في خانة السؤال |
 
-### On X11: eight
+### وعلى X11: ثمانية
 
-The same six, plus:
+نفس الستة، وأيضًا:
 
-| Shortcut | Internal name | What it does |
+| الاختصار | الاسم الداخلي | ما يفعله |
 | --- | --- | --- |
-| Ctrl+Alt+5 | window | Reads the current window: captures it, reads its text, speaks it, and opens the result window |
-| Ctrl+Alt+Shift+5 | describe-window | Describes the current window in detail, speaks the description and opens its window |
+| Ctrl+Alt+5 | window | يقرأ النافذة الحالية: يلتقط صورة النافذة، ويقرأ ما فيها من نص، وينطقه، ويفتح نافذة النتيجة |
+| Ctrl+Alt+Shift+5 | describe-window | يوصف النافذة الحالية وصفًا تفصيليًا، وينطق الوصف، ويفتح نافذته |
 
-The `window` and `describe-window` commands are always available from the terminal, even on Wayland, but there they read the whole screen and say so aloud.
+الأمران `window` و`describe-window` متاحان دائمًا من الطرفية، حتى على Wayland، لكنهما يقرآن الشاشة كلها هناك ويقولان ذلك بصوت واضح.
 
-### Changing shortcuts after installation
+### تغيير الاختصارات بعد التثبيت
 
 ```bash
 khaled-ocr keys install
 ```
-Registers the shortcuts again, for example after switching session.
+يسجّل الاختصارات من جديد، ويُستخدم بعد تغيير الجلسة مثلًا.
 
 ```bash
 khaled-ocr keys status
 ```
-Shows the shortcut state in your session.
+يعرض حالة الاختصارات في جلستك.
 
 ```bash
 khaled-ocr keys remove
 ```
-Removes the registered shortcuts.
+يحذف الاختصارات المسجّلة.
 
 ---
 
-## Commands: reading and describing
+## الأوامر: القراءة والوصف
 
 ```bash
 khaled-ocr window
 ```
-Reads the current window, prints the text and speaks it.
+يقرأ النافذة الحالية ويطبع النص وينطقه.
 
 ```bash
 khaled-ocr screen
 ```
-Reads the whole screen.
+يقرأ الشاشة كلها.
 
 ```bash
 khaled-ocr clip
 ```
-Reads the image in the clipboard.
+يقرأ الصورة الموجودة في الحافظة.
 
 ```bash
-khaled-ocr file PATH
+khaled-ocr file المسار
 ```
-Reads an image from a file.
+يقرأ صورة من ملف.
 
 ```bash
 khaled-ocr describe-window
 ```
-Describes the current window in detail.
+يوصف النافذة الحالية وصفًا تفصيليًا.
 
 ```bash
 khaled-ocr describe-screen
 ```
-Describes the whole screen.
+يوصف الشاشة كلها.
 
 ```bash
 khaled-ocr describe-image
 ```
-Describes an image from the clipboard or a file.
+يوصف صورة من الحافظة أو من ملف.
 
 ```bash
-khaled-ocr describe-file PATH
+khaled-ocr describe-file المسار
 ```
-Describes an image from a file.
+يوصف صورة من ملف.
 
 ```bash
 khaled-ocr last
 ```
-Speaks the last text read again.
+يعيد نطق آخر نص قُرئ.
 
 ```bash
 khaled-ocr translate-last
 ```
-Translates the last text read.
+يترجم آخر نص قُرئ.
 
 ```bash
 khaled-ocr ask
 ```
-Opens the question window for the last image.
+يفتح نافذة السؤال عن آخر صورة.
 
 ```bash
-khaled-ocr ask "your question about the image"
+khaled-ocr ask "سؤالك عن الصورة"
 ```
-Asks about the last image and speaks the answer, without a new capture.
+يسأل عن آخر صورة ويقرأ الإجابة بصوت عالٍ، دون التقاط جديد.
 
 ```bash
 khaled-ocr last-image
 ```
-Prints the path of the last saved image, and says so if there is none.
+يطبع مسار آخر صورة محفوظة، وإن لم توجد صورة قال ذلك.
 
 ```bash
 khaled-ocr compare
 ```
-Reads the same image in smart mode and in local mode, and prints both texts with each one's time.
+يقرأ الصورة نفسها بالوضع الذكي والوضع المحلي، ويطبع النصين وزمن كل واحد.
 
 ```bash
-khaled-ocr compare PATH
+khaled-ocr compare المسار
 ```
-Compares the two modes on an image file.
+يقارن الوضعين على صورة من ملف.
 
-Add `--nogui` to any read or describe command to print the text only, with no window.
+أضف `--nogui` إلى أي أمر قراءة أو وصف ليطبع النص فقط دون نافذة.
 
 ---
 
-## Commands: settings, provider and key
+## الأوامر: الإعدادات والمزود والمفتاح
 
 ```bash
 khaled-ocr settings
 ```
-Opens the settings window: provider, service address, model, key, reading language and reading mode, with a test button and a save button.
+يفتح شاشة الإعدادات: المزود، وعنوان الخدمة، والموديل، والمفتاح، ولغة القراءة، وطريقة القراءة، مع زر تجربة وزر حفظ.
 
 ```bash
 khaled-ocr set-key
 ```
-Types the key once; it is not shown while you type.
+يكتب المفتاح مرة واحدة، ولا يظهر أثناء الكتابة.
 
 ```bash
 khaled-ocr set-provider gemini
 ```
-Selects Google Gemini, the default.
+يختار جوجل Gemini، وهو الافتراضي.
 
 ```bash
 khaled-ocr set-provider openai
 ```
-Selects OpenAI.
+يختار OpenAI.
 
 ```bash
 khaled-ocr set-provider openrouter
 ```
-Selects OpenRouter.
+يختار OpenRouter.
 
 ```bash
 khaled-ocr set-provider groq
 ```
-Selects Groq.
+يختار Groq.
 
 ```bash
 khaled-ocr set-provider ollama
 ```
-Selects a model on your own machine; it needs no key and the image never leaves your computer.
+يختار موديلًا على جهازك، ولا يحتاج مفتاحًا، ولا تخرج الصورة من جهازك.
 
 ```bash
-khaled-ocr set-provider any-name
+khaled-ocr set-provider أي-اسم
 ```
-Registers another OpenAI-compatible provider; then you need `set-base`, `set-model` and `set-key`.
+يسجّل مزودًا آخر متوافقًا مع OpenAI، ثم تحتاج إلى `set-base` و`set-model` و`set-key`.
 
 ```bash
-khaled-ocr set-base https://address/v1
+khaled-ocr set-base https://العنوان/v1
 ```
-Sets the service address for the provider.
+يحدد عنوان الخدمة للمزود.
 
 ```bash
-khaled-ocr set-model model-name
+khaled-ocr set-model اسم-الموديل
 ```
-Sets one specific model instead of the provider's default list.
+يحدد موديلًا واحدًا بعينه بدل قائمة المزود الافتراضية.
 
 ```bash
 khaled-ocr set-model ""
 ```
-Returns to the provider's default models.
+يرجع إلى موديلات المزود الافتراضية.
 
 ```bash
 khaled-ocr providers
 ```
-Shows the providers, the current provider, and whether a key is stored.
+يعرض المزودين والمزود الحالي، وهل يوجد مفتاح محفوظ.
 
 ```bash
 khaled-ocr set-read smart
 ```
-Turns on smart reading, the default; it needs a stored key.
+يشغّل القراءة الذكية، وهي الافتراضية، وتحتاج مفتاحًا محفوظًا.
 
 ```bash
 khaled-ocr set-read local
 ```
-Forces local reading on your machine.
+يفرض القراءة المحلية على الجهاز.
 
 ```bash
 khaled-ocr toggle-read
 ```
-Switches between smart and local, and speaks the new mode.
+يبدّل بين الذكية والمحلية، ويُقال الوضع الجديد بصوت عالٍ.
 
 ```bash
 khaled-ocr set-output ar
 ```
-Makes any non-Arabic content translate to Arabic in smart mode, the default.
+يجعل أي محتوى غير عربي يُترجم إلى العربية في الوضع الذكي، وهو الافتراضي.
 
 ```bash
 khaled-ocr set-output same
 ```
-Returns the text as it is, with no translation.
+يجعل النص يعود كما هو دون ترجمة.
 
 ---
 
-## Commands: voice, language and speed
+## الأوامر: الصوت واللغة والسرعة
 
 ```bash
 khaled-ocr set-voice local
 ```
-Uses the session's local voice, the default; it follows your current Orca engine.
+يستخدم صوت الجلسة المحلي، وهو الافتراضي، ويتبع محرك أوركا الحالي.
 
 ```bash
 khaled-ocr set-voice ai
 ```
-Uses the Google AI voice; it needs a Google key.
+يستخدم صوت جوجل الذكي، ويحتاج مفتاح جوجل.
 
 ```bash
 khaled-ocr toggle-voice
 ```
-Switches between the two voices.
+يبدّل بين الصوتين.
 
 ```bash
-khaled-ocr set-voice-name NAME
+khaled-ocr set-voice-name الاسم
 ```
-Changes the Google voice name.
+يغيّر اسم صوت جوجل.
 
 ```bash
 khaled-ocr set-lang ar
 ```
-Arabic description language.
+لغة الوصف العربية.
 
 ```bash
 khaled-ocr set-lang en
 ```
-English description language.
+لغة الوصف الإنجليزية.
 
 ```bash
 khaled-ocr set-speed fast
 ```
-Faster reading.
+قراءة أسرع.
 
 ```bash
 khaled-ocr set-speed quality
 ```
-More accurate, slower reading.
+قراءة أدق وأبطأ.
 
 ```bash
 khaled-ocr set-thinking high
 ```
-Deeper reasoning for descriptions, more accurate and slower.
+تفكير أعمق في الوصف، أدق وأبطأ.
 
 ```bash
 khaled-ocr set-thinking off
 ```
-No extra reasoning.
+بلا تفكير إضافي.
 
 ---
 
-## Commands: diagnostics
+## الأوامر: التشخيص
 
 ```bash
 khaled-ocr doctor
 ```
-Shows the session, provider, model, where the key came from, the reading mode and the speech engine.
+يعرض الجلسة والمزود والموديل ومصدر المفتاح وطريقة القراءة ومحرك النطق.
 
 ```bash
 khaled-ocr net
 ```
-Checks the network: host name, connection, server reply, timing, and whether the key is accepted.
+يفحص الشبكة: اسم الخادم، والاتصال، ورد الخادم، والزمن، وهل المفتاح مقبول.
 
 ```bash
 khaled-ocr capture-check
 ```
-Checks screen-capture ability in your session without opening a permission dialog.
+يفحص قدرة التقاط الشاشة في جلستك دون فتح نافذة إذن.
 
 ```bash
 khaled-ocr capture-debug
 ```
-Detailed screen-capture diagnosis.
+تشخيص مفصل لالتقاط الشاشة.
 
 ```bash
 khaled-ocr last-error
 ```
-Prints the last error that occurred.
+يطبع آخر خطأ حدث.
 
 ```bash
 khaled-ocr log-path
 ```
-Prints the log file path.
+يطبع مسار ملف السجل.
 
 ```bash
 khaled-ocr timing
 ```
-Prints the timings of the last operation.
+يطبع أزمنة آخر عملية.
 
 ```bash
 khaled-ocr reset-health
 ```
-Clears the memory of models that failed.
+يصفّر ذاكرة فشل الموديلات.
 
 ```bash
 khaled-ocr keys install
 ```
-Registers the shortcuts.
+يسجّل الاختصارات.
 
 ```bash
 khaled-ocr keys remove
 ```
-Removes the shortcuts.
+يحذف الاختصارات.
 
 ```bash
 khaled-ocr keys status
 ```
-Shows the shortcut state in your session.
+يعرض حالة الاختصارات في جلستك.
 
 ```bash
 khaled-ocr keys probe
 ```
-Actually tests the shortcuts; X11 only.
+يجرّب الاختصارات فعليًا، على X11 فقط.
 
 ---
 
-## Provider, key and model
+## المزود والمفتاح والموديل
 
-The key is stored on your machine alone, in a separate file per provider inside your settings folder, readable by you only (0600). It is not in this package and is not sent to anyone.
+المفتاح يُحفظ على جهازك وحده، في ملف خاص لكل مزود داخل مجلد إعداداتك، بصلاحياتك وحدك (0600)، ولا يوجد داخل هذه الحزمة ولا يُرسل إلى أحد.
 
-It is also read from environment variables: `GEMINI_API_KEY` and `GOOGLE_API_KEY` for Google, and `OPENAI_API_KEY`, `OPENROUTER_API_KEY` and `GROQ_API_KEY` for the others. A description may therefore work with a key you never typed here, and `doctor` says where the key came from.
+ويُقرأ أيضًا من متغيرات البيئة: `GEMINI_API_KEY` و`GOOGLE_API_KEY` لجوجل، و`OPENAI_API_KEY` و`OPENROUTER_API_KEY` و`GROQ_API_KEY` لغيرها. ولهذا قد يعمل الوصف بمفتاح لم تكتبه أنت هنا، وأمر `doctor` يقول من أين جاء المفتاح.
 
-The default provider is Google Gemini. The default model is `gemini-3.5-flash-lite`, because its daily free tier is far larger than flash's.
+المزود الافتراضي هو جوجل Gemini. والموديل الافتراضي هو `gemini-3.5-flash-lite`، لأن حده المجاني اليومي أكبر بكثير من flash.
 
 ```bash
 khaled-ocr set-model gemini-3.8-flash
 ```
-For higher quality: more accurate on difficult text, but its daily free tier runs out faster.
+لجودة أعلى: أدق في النصوص الصعبة، لكن حده المجاني اليومي ينتهي أسرع.
 
 ```bash
 khaled-ocr set-model ""
 ```
-To return to the default model.
+للرجوع إلى الموديل الافتراضي.
 
-Description, smart reading and asking about an image send the screen image to the servers of the provider you chose, so do not use them on anything private. With an Ollama model on your own machine, the image never leaves your computer.
+الوصف والقراءة الذكية والسؤال عن الصورة ترسل صورة الشاشة إلى سيرفرات المزود الذي اخترته، فلا تستخدمها في شيء خاص. أما مزود Ollama على جهازك فلا تخرج معه الصورة من الجهاز.
 
 ---
 
-## Free tier
+## الحد المجاني
 
-These are numbers measured in testing, not published officially by Google. The official number is what your project shows in AI Studio.
+هذه أرقام مقاسة على التجربة، وليست منشورة رسميًا من جوجل. الرقم الرسمي هو ما يظهر لمشروعك في AI Studio.
 
-| Model | Daily limit | Per-minute limit |
+| الموديل | الحد اليومي | الحد في الدقيقة |
 | --- | --- | --- |
-| Flash, `gemini-3.8-flash` | about 20 images | about 5 |
-| Flash Lite, `gemini-3.5-flash-lite` | about 500 images | about 15 |
+| فلاش، `gemini-3.8-flash` | نحو ٢٠ صورة | نحو ٥ |
+| فلاش لايت، `gemini-3.5-flash-lite` | نحو ٥٠٠ صورة | نحو ١٥ |
 
-That is why Flash Lite is the default.
+ولهذا صار الافتراضي هو فلاش لايت.
 
-- The counter resets at midnight Pacific Time, which is about 10 a.m. in Egypt.
-- The limit is counted per project, not per key, and each model has its own limit.
-- When the limit runs out, the program reads locally and tells you once.
-
----
-
-## Smart reading and local reading
-
-Smart reading is the default: it reads the screen, the window or the image with a vision model at the provider you chose. Local reading is a fallback that runs by itself only when smart reading fails: the internet drops, the limit runs out, or the key is rejected. It gives one spoken notice and then continues silently.
-
-Local reading uses the tesseract engine. The installer downloads the accurate Arabic and English models once (tessdata_best, about 28 MB) and uses them automatically. It reads line by line: it detects the lines and their order, reads each line on its own at the size that suits it, and inverts colours line by line in dark mode.
+- العداد يتصفّر منتصف الليل بتوقيت المحيط الهادي، أي في مصر نحو العاشرة صباحًا.
+- الحد يُحسب على المشروع لا على المفتاح، ولكل موديل حده الخاص.
+- ولو انتهى الحد، يقرأ البرنامج محليًا ويخبرك بذلك مرة واحدة.
 
 ---
 
-## Voice
+## القراءة الذكية والقراءة المحلية
 
-Every utterance from the program, whether a reading result, a description, an answer to a question or an error message, goes through your session's speech engine by way of `spd-say`, so it comes out in your current Orca voice. If `spd-say` is missing it uses Auto TTS, and as a last resort `espeak-ng`.
+القراءة الذكية هي الافتراضية: تقرأ الشاشة أو النافذة أو الصورة بموديل رؤية عند المزود الذي اخترته. والقراءة المحلية احتياطي يعمل وحده فقط إذا فشلت الذكية: انقطع الإنترنت، أو انتهى الحد، أو رُفض المفتاح، مع إشعار صوتي مرة واحدة ثم يكمل بصمت.
 
-If the free tier runs out or the internet drops, it finishes the rest of the speech with the local voice, tells you why once, and never goes silent.
+القراءة المحلية تعمل بمحرك tesseract، وينزّل المثبّت مرة واحدة النماذج الدقيقة للعربية والإنجليزية (tessdata_best، نحو ٢٨ ميجابايت) ويستخدمها تلقائيًا. وتقرأ سطرًا سطرًا: تكتشف الأسطر وترتيبها، ثم تقرأ كل سطر على حدة بالحجم المناسب له، وتعكس الألوان سطرًا سطرًا في الوضع الليلي.
 
-### Control while speaking
+---
 
-| Key | What it does |
+## الصوت
+
+كل نطق من البرنامج، سواء نتيجة قراءة أو وصف أو إجابة سؤال أو رسالة خطأ، يمر على محرك الصوت في جلستك عن طريق `spd-say`، فيخرج بصوت أوركا الحالي. وإن لم يوجد `spd-say` استخدم Auto TTS، وآخر حل `espeak-ng`.
+
+ولو انتهى الحد المجاني أو انقطع الإنترنت، يكمل بقية الكلام بالصوت المحلي ويخبرك بالسبب مرة واحدة، ولا يصمت أبدًا.
+
+### التحكم أثناء النطق
+
+| المفتاح | ما يفعله |
 | --- | --- |
-| Ctrl+P or Space | Pause, then resume |
-| Ctrl+S | Stop speaking |
-| Escape | Stop and close |
+| Ctrl+P أو المسافة | إيقاف مؤقت ثم متابعة |
+| Ctrl+S | إيقاف النطاق |
+| Escape | إيقاف وإغلاق |
 
-Closing the window in any way, or pressing a new shortcut, stops the previous speech completely and cancels any pending request.
+إغلاق النافذة بأي طريقة، أو الضغط على اختصار جديد، يوقف الصوت السابق تمامًا ويلغي أي طلب معلّق.
 
 ---
 
-## Settings window
+## شاشة الإعدادات
 
 ```bash
 khaled-ocr settings
 ```
 
-Opens a window with every setting in one place, usable with the mouse or with Tab, and the Orca screen reader reads each element by name: provider, service address, model, key in a hidden field that is not read aloud, reading language and reading mode. It has a "Test key" button that sends a small request and reports the result in speech and on screen, and a "Save" button that saves to the same settings file and key files the commands use. Escape closes the window.
+تفتح شاشة فيها كل الإعدادات مرة واحدة، بالماوس أو بالـTab، وقارئ الشاشة أوركا يقرأ كل عنصر باسمه: المزود، وعنوان الخدمة، والموديل، والمفتاح في خانة مخفية لا تُقرأ على الشاشة، ولغة القراءة، وطريقة القراءة. وفيها زر «تجربة المفتاح» يرسل طلبًا صغيرًا ويقول النتيجة بصوت وبشكل مقروء، وزر «حفظ» يحفظ في نفس ملف الإعدادات ونفس ملفات المفاتيح التي تستخدمها الأوامر. وEscape يغلق الشاشة.
 
 ---
 
-## Uninstall
+## الحذف
 
 ```bash
 bash install.sh --uninstall
 ```
-Removes the program and the shortcuts, and keeps your settings and keys.
+يحذف البرنامج والاختصارات، ويحفظ إعداداتك ومفاتيحك.
 
 ```bash
 bash install.sh --uninstall --purge
 ```
-Removes the program, the shortcuts, the settings and the keys together.
+يحذف البرنامج والاختصارات والإعدادات والمفاتيح معًا.
 
-A full removal covers the program, the shortcuts from whichever environment they were registered in, the application menu entry, the settings, the Google key it stored, and temporary files. It does not touch Orca, Auto TTS, speech-dispatcher or any sound setting.
+الإزالة الكاملة تشمل: البرنامج، والاختصارات من أي بيئة سُجّلت فيها، وملف قائمة البرامج، والإعدادات، ومفتاح جوجل الذي حفظته، والملفات المؤقتة. ولا تلمس أوركا ولا Auto TTS ولا speech-dispatcher ولا أي إعداد صوت.
 
 ---
 
-## Troubleshooting
+## حل المشاكل
 
-The first two commands to run on any problem:
+أول أمرين تشغّلهما عند أي مشكلة:
 
 ```bash
 khaled-ocr net
 ```
-Says whether the network reaches the provider and whether the key is accepted, without printing the key.
+يقول إن كانت الشبكة تصل إلى المزود، وإن كان المفتاح مقبولًا، دون أن يطبع المفتاح.
 
 ```bash
 khaled-ocr doctor
 ```
-Says the session, provider, model, where the key came from, the reading mode and the speech engine.
+يقول الجلسة والمزود والموديل ومصدر المفتاح وطريقة القراءة ومحرك النطق.
 
-If the problem continues:
+وإن استمرت المشكلة:
 
 ```bash
 khaled-ocr last-error
 ```
-Prints the text of the last error in detail.
+يطبع نص آخر خطأ بالتفصيل.
 
 ```bash
 bash install.sh --status
 ```
-Shows the install state and the shortcuts.
+يعرض حالة التثبيت والاختصارات.
 
 ```bash
 bash install.sh
 ```
-Reinstalls over the current version and keeps your key and settings.
+يعيد التركيب فوق النسخة الحالية مع الاحتفاظ بمفتاحك وإعداداتك.
 
-### Screen capture on GNOME Wayland: one consent
+### التصوير على GNOME Wayland: موافقة مرة واحدة
 
-In GNOME 49 and later, the `org.gnome.Shell.Screenshot` interface is closed to every program except the portal, and `gnome-screenshot` itself stopped working. The program therefore tries, in order, and stops at the first success: a quick attempt on Shell.Screenshot, then a silent request to the portal. If the silent request is refused, it tells you aloud that it will open the system screenshot dialog and asks you to press Enter, then opens it. If all of that fails, it gives you the manual route: PrintScreen, then Enter, then Ctrl+C, then Ctrl+Alt+6.
+في GNOME 49 وما بعده أُغلقت واجهة `org.gnome.Shell.Screenshot` أمام كل البرامج إلا البوابة، وتوقف `gnome-screenshot` نفسه عن العمل. لذلك يسير البرنامج بهذا الترتيب ويتوقف عند أول نجاح: محاولة سريعة على واجهة Shell.Screenshot، ثم طلب صامت من البوابة، فإن رُفض يقول لك بصوت واضح إنه سيفتح شاشة تصوير النظام ويطلب منك Enter، ثم يفتحها، وإن فشل كل ذلك يقول الطريق اليدوي: PrintScreen، ثم Enter، ثم Ctrl+C، ثم Ctrl+Alt+6.
 
-To see exactly what happens on your machine:
+لتعرف ما الذي يحدث بالضبط على جهازك:
 
 ```bash
 khaled-ocr capture-debug
 ```
-Prints the portal version, whether it knows the "active window", the reply from Shell.Screenshot, the portal's reply to a silent request, and the order that will be tried.
+يطبع نسخة البوابة، وما إذا كانت تعرف «النافذة النشطة»، وردّ Shell.Screenshot، وردّ البوابة على طلب صامت، ثم الترتيب الذي سيُجرَّب.
 
 ---
 
-## Tests
+## الاختبارات
 
-The tests live in the `tests` folder and run without internet, using a local fake Google service:
+الاختبارات في مجلد `tests`، وتعمل بلا إنترنت لأنها تستخدم خدمة جوجل مزيّفة محليًا:
 
 ```bash
 bash tests/run_all.sh
 ```
 
-They cover session detection, shortcut registration against real gsettings with schemas built for the test, screen and clipboard capture on Wayland through a real message bus with fake services, speech and cancellation and timing safety, and local Arabic reading on real images. The interface tests need Xvfb and xdotool, for the tests only, not for the program.
+وتشمل اكتشاف الجلسة، وتسجيل الاختصارات على gsettings حقيقي بمخططات مبنية للاختبار، والتقاط الشاشة والحافظة على Wayland عبر ناقل رسائل حقيقي بخدمات مزيّفة، وسلامة النطق والإلغاء والمهلات، وقراءة عربية محلية على صور حقيقية. أما اختبارات الواجهة فتحتاج Xvfb وxdotool للاختبار فقط، لا للبرنامج.
 
 ---
 
-## License
+## الترخيص
 
-Free software: you may use it, modify it and distribute it. See the [LICENSE](LICENSE) file.
+برنامج حر، يمكنك استخدامه وتعديله وتوزيعه. انظر ملف [LICENSE](LICENSE).
 
-By Khaled Alsharqaawy.
+من إنتاج خالد الشرقاوي.
